@@ -1,7 +1,10 @@
 # mapa_cobertura (Colab)
+
+[![Abrir alpino/hipsométrico/ríos en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Eliu0731/Relieve-de-provincias-de-RD-/blob/main/mapas_relieve_rios.ipynb) [![Abrir cobertura del suelo en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Eliu0731/Relieve-de-provincias-de-RD-/blob/main/mapa_cobertura_colab.ipynb)
+
 Mapa de cobertura del suelo (Esri Land Cover, Sentinel-2 10 m) sobre relieve, fondo blanco, con los límites del IGN.
 
-Colab: abre `mapa_cobertura_colab.ipynb`, sube este zip, cambia `PROVINCIA` (`PASTEL=True` por defecto).
+Colab: abre `mapa_cobertura_colab.ipynb` (botón de arriba), ejecuta las celdas en orden (clona el repositorio solo) y cambia `PROVINCIA` (`PASTEL=True` por defecto).
 Terminal: `python mapa_cobertura.py "La Vega" --limites provincias.gpkg --campo-limites TOPONIMIA --quitar 4 9`
 
 Parámetros de `generar(...)`: `anio` (2017–2024), `quitar_clases` (códigos a ocultar: 4 vegetación inundada, 9 nieve/hielo, 8 suelo desnudo, 10 nubes…),
@@ -65,7 +68,7 @@ Terminal: `python mapa_hipso.py Ocoa --estilo poster --ign`  |  `python mapa_hip
 ### Alpino con Blender y notebook de Colab (2-dic-2026)
 `generar_poster_hipso("Ocoa", limites=lim, estilo_relieve="alpino", blender=ruta, gpu=True, ancho_render=3600, muestras=64)`: Cycles renderiza la luz y las sombras del relieve (superficie gris) y de ahí se saca el mapa de sombreado, calibrado al contraste del sombreado en Python; el color alpino, la textura Sentinel-2, el agua, lo urbano y las etiquetas se aplican en Python. Por defecto en este modo: `elevacion=48`, `ambiente=0.8`. Prueba en CPU (Ocoa, 2400 px, 12 muestras): ≈ 2,5 min.
 
-**`mapas_relieve_rios.ipynb`**: cuaderno aparte con selector de provincia (32), estilo (alpino / póster hipsométrico / render con sombra larga), motor (Blender GPU o Python), calidad (borrador / final), perfil, nombre de la cima y celda para varias provincias en un zip. Sube `mapas_relieve_rios.zip` cuando lo pida.
+**`mapas_relieve_rios.ipynb`** (botón de arriba): cuaderno aparte con selector de provincia (32), estilo (alpino / póster hipsométrico / render con sombra larga), motor (Blender GPU o Python), calidad (borrador / final), perfil, nombre de la cima y celda para varias provincias en un zip. Clona el repositorio solo al ejecutarse.
 En lienzos horizontales el perfil sale más bajo (exageración < 3); `perfil=False` da un mapa más grande.
 
 ### Estilo «Elevación y ríos» (2-dic-2026, diseño de Milos Popovic para la Península Ibérica)
