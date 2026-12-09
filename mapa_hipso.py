@@ -36,11 +36,11 @@ RAMPA_B = [(0.00, (104, 120, 56)), (0.16, (124, 134, 66)), (0.36, (168, 150, 92)
 #   fondo: suelo; mundo: luz ambiente; k_sombra: cuánto oscurece la sombra cada canal del suelo; rugosidad/especular: material;
 #   curva: tono (luminancia entrada→salida) y blanqueo: las laderas más iluminadas se aclaran hacia `brillo` (arcilla: cumbres rosadas casi blancas, sombras saturadas).
 PALETAS_RENDER = {
-    "hipso":   dict(rampa=RAMPA_B, fondo=FONDO_B, mundo=[0.86, 0.91, 1.0], k_sombra=[0.62, 0.52, 0.34], rugosidad=0.95, especular=0.05, blanqueo=0.0, curva=None),
+    "hipso":   dict(rampa=RAMPA_B, fondo=FONDO_B, mundo=[0.86, 0.91, 1.0], k_sombra=[0.62, 0.52, 0.34], rugosidad=0.95, especular=0.05, blanqueo=0.0, curva=None, cima=None),
     # textura de arcilla granate: un solo color mate, suelo gris neutro y sombra gris, luces que se aclaran a rosa pálido
     "arcilla": dict(rampa=None, color=(108, 52, 52), fondo=(206, 206, 206), mundo=[1.0, 1.0, 1.0], k_sombra=[0.55, 0.55, 0.57], rugosidad=0.80, especular=0.25,
                     blanqueo=0.65, brillo=(240, 226, 225),
-                    curva=[(0, 0), (0.10, 0.15), (0.145, 0.205), (0.20, 0.285), (0.313, 0.30), (0.407, 0.39), (0.448, 0.55), (0.48, 0.70), (0.51, 0.82), (0.60, 0.92), (1, 1)], elevacion=42, sol=7.5, ambiente=0.45, sol_ang=20, sombra=0.45, exag_x=1.35),
+                    curva=[(0, 0), (0.10, 0.15), (0.145, 0.205), (0.20, 0.285), (0.313, 0.30), (0.407, 0.39), (0.448, 0.55), (0.48, 0.64), (0.51, 0.74), (0.60, 0.86), (1, 1)], cima=dict(color=(170, 122, 120), t0=0.30, t1=1.0, emision=0.07), elevacion=42, sol=7.5, ambiente=0.45, sol_ang=20, sombra=0.45, exag_x=1.35),
 }
 
 
@@ -105,14 +105,15 @@ def _correr_blender(blender, carp, P, rgb, z0, ex, ancho, muestras, gpu, az, el,
 def generar_render_hipso(provincia, salida=None, trabajo="trabajo_hipso", dem=None, limites=None, blender=None, orientacion="auto",
                          ancho_render=3600, muestras=24, gpu=False, azimut=315, elevacion=None, sol=None, ambiente=None, sol_ang=None,
                          exageracion=None, separacion=0.05, sombra=None, gamma_color=0.85, fondo=None, reutilizar_render=False, mostrar=True,
-                         calidad=None, paleta="hipso", color=None):
+                         calidad=None, paleta="hipso", color=None, blanco_cima=1.0):
     """Render de la provincia (hipsometría oliva→marrón) flotando sobre un suelo blanco azulado, con sombra larga y suave.
     blender: ruta al ejecutable (mapa_blender.instalar_blender()). elevacion: del sol (menos = sombra más larga). separacion: altura del relieve sobre el
     suelo, como fracción del lado mayor. sombra: intensidad de la sombra (0-1). exageracion: vertical (auto si None).
     dem: ver mapa_cobertura.cargar_datos ("cop30"/"gem15"/"terrarium"/propio). calidad="borrador"|"media"|"alta"|"maxima": nivel de
     resolución/nitidez de salida (ajusta ancho_render/muestras si se dejan en su valor por defecto). Sin texto por diseño (para componer aparte).
     paleta: "hipso" (oliva→marrón sobre suelo blanco azulado, por defecto) o "arcilla" (un solo color granate mate sobre suelo gris, con las luces
-    aclaradas a rosa pálido; ver PALETAS_RENDER). color=(r,g,b) cambia el color único de una paleta de un solo color (arcilla); fondo=(r,g,b) cambia el suelo."""
+    aclaradas a rosa pálido; ver PALETAS_RENDER). color=(r,g,b) cambia el color único de una paleta de un solo color (arcilla); fondo=(r,g,b) cambia el suelo.
+    blanco_cima (0-1, solo paletas con `cima`, como arcilla): cuánto se aclara a blancuzco el color de las partes altas (0 = nada, 1 = lo definido en la paleta)."""
     ancho_render, muestras = (rt.resolver_calidad(calidad, dict(lado_largo=6000, ancho_render=ancho_render, muestras=muestras))[k] for k in ("ancho_render", "muestras"))
     if not blender: raise SystemExit("la versión B necesita Blender: blender=mapa_blender.instalar_blender()")
     if paleta not in PALETAS_RENDER: raise SystemExit(f"paleta desconocida: {paleta!r} (opciones: {', '.join(PALETAS_RENDER)})")
@@ -137,10 +138,18 @@ def generar_render_hipso(provincia, salida=None, trabajo="trabajo_hipso", dem=No
     RW = int(round(ancho_render * (1 if A >= 1 else A)))
     print(f"{provincia}: relieve útil {p99:.0f} m, exageración ×{ex:.1f}, sol a {elevacion}°, sombra ≈{L/1000:.1f} km, render {RW}×{int(RW/A)} px")
     carp = os.path.abspath(f"{trabajo}/{slug}_render_b" + ("" if paleta == "hipso" else f"_{paleta}"))
+    emision = 0.0
     if PAL["rampa"] is not None: rgb = _color(P, PAL["rampa"], gamma_color)
-    else: rgb = np.broadcast_to(np.array(color or PAL["color"], np.float32), P["z0"].shape + (3,))
+    else:
+        base = np.array(color or PAL["color"], np.float32); rgb = np.broadcast_to(base, P["z0"].shape + (3,))
+        if PAL.get("cima") and blanco_cima > 0:                                              # las partes altas tienden a un color blancuzco
+            cm = PAL["cima"]; t = np.clip((P["z0"] - P["zlo"]) / max(P["zhi"] - P["zlo"], 1.0), 0, 1)
+            u = np.clip((t - cm["t0"]) / (cm["t1"] - cm["t0"]), 0, 1); u = (u * u * (3 - 2 * u) * blanco_cima)[..., None]
+            rgb = base * (1 - u) + np.array(cm["color"], np.float32) * u
+            os.makedirs(carp, exist_ok=True); em = np.clip(u * np.array([240, 224, 222], np.float32), 0, 255)                # brillo propio (se ve incluso en sombra)
+            Image.fromarray(np.dstack([em.astype(np.uint8), P["alfa"]]), "RGBA").save(f"{carp}/emision.png"); emision = PAL["cima"].get("emision", 0.0) * blanco_cima
     extra = dict(suelo=True, marco=[FW / Wm, FH / Hm], desplaza=-(sx / 2) / Wm, camara_dy=(sy / 2) / Hm, separacion_m=sep, sol_ang=sol_ang,
-                 mundo=PAL["mundo"], rugosidad=PAL["rugosidad"], especular=PAL["especular"], alfa_salida=f"{carp}/alfa.png")
+                 mundo=PAL["mundo"], rugosidad=PAL["rugosidad"], especular=PAL["especular"], emision=emision, alfa_salida=f"{carp}/alfa.png")
     prm, _ = _correr_blender(blender, carp, P, rgb, P["z0"], ex, RW, muestras, gpu, azimut, elevacion, sol, ambiente, extra)
     out_png = prm["salida"]
     if not (reutilizar_render and os.path.exists(out_png) and os.path.exists(prm["alfa_salida"])):

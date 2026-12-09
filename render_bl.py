@@ -27,6 +27,10 @@ im.image = bpy.data.images.load(P["carpeta"] + "/color.png"); im.interpolation =
 pb = nt.nodes.new("ShaderNodeBsdfPrincipled"); pb.inputs["Roughness"].default_value = P.get("rugosidad", 0.95)
 for nombre in ("Specular IOR Level", "Specular"):
     if nombre in pb.inputs: pb.inputs[nombre].default_value = P.get("especular", 0.05); break
+if P.get("emision"):                                         # brillo propio donde la imagen emision.png no es negro (partes altas blancuzcas incluso en sombra)
+    ie = nt.nodes.new("ShaderNodeTexImage"); ie.image = bpy.data.images.load(P["carpeta"] + "/emision.png"); ie.interpolation = "Linear"; ie.extension = "EXTEND"
+    nt.links.new(tc.outputs["Generated"], ie.inputs["Vector"])
+    nt.links.new(ie.outputs["Color"], pb.inputs["Emission Color" if "Emission Color" in pb.inputs else "Emission"]); pb.inputs["Emission Strength"].default_value = P["emision"]
 tp = nt.nodes.new("ShaderNodeBsdfTransparent"); mx = nt.nodes.new("ShaderNodeMixShader"); o = nt.nodes.new("ShaderNodeOutputMaterial")
 nt.links.new(tc.outputs["Generated"], im.inputs["Vector"]); nt.links.new(im.outputs["Color"], pb.inputs["Base Color"])
 nt.links.new(im.outputs["Alpha"], mx.inputs["Fac"]); nt.links.new(tp.outputs[0], mx.inputs[1]); nt.links.new(pb.outputs[0], mx.inputs[2])
