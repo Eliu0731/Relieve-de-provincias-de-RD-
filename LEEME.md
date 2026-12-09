@@ -118,3 +118,13 @@ generar_poster_hipso("Ocoa", limites=lim, dem="gem15", lugares="normal", picos=2
 from mapa_rios import generar_mapa_rios
 generar_mapa_rios("Ocoa", limites=lim, dem="terrarium", vecinas=True, rotulos_mar=True, lugares="pocas", cimas=1, calidad="media")
 ```
+
+
+## Paleta «arcilla» para el render con sombra larga (9-dic-2026)
+`generar_render_hipso(..., paleta="arcilla")`: un solo color granate mate sobre suelo gris neutro, con sombra gris suave y las laderas más iluminadas aclaradas a rosa pálido (textura de relieve de «arcilla», calibrada con los colores de una imagen de referencia: sombras ≈ (75,28,28), tonos medios ≈ (122,68,68), luces ≈ (209,182,181), suelo (206,206,206)). La paleta por defecto sigue siendo `"hipso"` (oliva→marrón sobre suelo blanco azulado) y no cambia.
+```python
+generar_render_hipso("Ocoa", limites=lim, blender=ruta, paleta="arcilla")
+generar_render_hipso("Ocoa", limites=lim, blender=ruta, paleta="arcilla", color=(96, 60, 40), fondo=(222, 218, 210))   # otro color de arcilla / otro suelo
+```
+Terminal: `python mapa_hipso.py Ocoa --estilo render --paleta arcilla --blender RUTA`. En el notebook `mapas_relieve_rios.ipynb`: selector **Paleta** (se aplica a «Render con sombra larga»).
+Cada paleta vive en `PALETAS_RENDER` (`mapa_hipso.py`): rampa o color único, suelo, luz ambiente, tinte de la sombra, material (rugosidad/especular), curva de tonos, elevación y potencia del sol y exageración vertical propia (`exag_x`). La arcilla usa por defecto sol a 42° (sombra más corta) y ×1,35 de exageración sobre la automática; lo que pases a mano (`elevacion=`, `sol=`, `ambiente=`, `sombra=`, `exageracion=`) manda sobre la paleta.

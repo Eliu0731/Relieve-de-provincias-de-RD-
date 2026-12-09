@@ -24,9 +24,9 @@ ob = bpy.data.objects.new("terreno", me); bpy.context.scene.collection.objects.l
 mat = bpy.data.materials.new("m"); mat.use_nodes = True; nt = mat.node_tree; nt.nodes.clear()
 tc = nt.nodes.new("ShaderNodeTexCoord"); im = nt.nodes.new("ShaderNodeTexImage")
 im.image = bpy.data.images.load(P["carpeta"] + "/color.png"); im.interpolation = "Linear"; im.extension = "EXTEND"
-pb = nt.nodes.new("ShaderNodeBsdfPrincipled"); pb.inputs["Roughness"].default_value = 0.95
+pb = nt.nodes.new("ShaderNodeBsdfPrincipled"); pb.inputs["Roughness"].default_value = P.get("rugosidad", 0.95)
 for nombre in ("Specular IOR Level", "Specular"):
-    if nombre in pb.inputs: pb.inputs[nombre].default_value = 0.05; break
+    if nombre in pb.inputs: pb.inputs[nombre].default_value = P.get("especular", 0.05); break
 tp = nt.nodes.new("ShaderNodeBsdfTransparent"); mx = nt.nodes.new("ShaderNodeMixShader"); o = nt.nodes.new("ShaderNodeOutputMaterial")
 nt.links.new(tc.outputs["Generated"], im.inputs["Vector"]); nt.links.new(im.outputs["Color"], pb.inputs["Base Color"])
 nt.links.new(im.outputs["Alpha"], mx.inputs["Fac"]); nt.links.new(tp.outputs[0], mx.inputs[1]); nt.links.new(pb.outputs[0], mx.inputs[2])
