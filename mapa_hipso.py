@@ -32,11 +32,17 @@ RAMPA_A = [(0.00, (190, 218, 172)), (0.14, (208, 228, 180)), (0.32, (238, 230, 1
 RAMPA_B = [(0.00, (104, 120, 56)), (0.16, (124, 134, 66)), (0.36, (168, 150, 92)), (0.56, (152, 112, 74)),
            (0.78, (116, 76, 54)), (1.00, (86, 54, 44))]
 
+# rampa «limpia» (referencia: relieve de Armenia): verdes oliva en lo bajo, arena y ocre en lo medio, cumbres gris-lila
+RAMPA_C = [(0.00, (98, 112, 52)), (0.18, (120, 130, 62)), (0.38, (178, 162, 98)), (0.58, (156, 124, 82)),
+           (0.78, (150, 126, 124)), (1.00, (176, 166, 190))]
+
 # paletas del render con sombra larga (generar_render_hipso). rampa=None -> un solo color (`color`) para todo el relieve.
 #   fondo: suelo; mundo: luz ambiente; k_sombra: cuánto oscurece la sombra cada canal del suelo; rugosidad/especular: material;
 #   curva: tono (luminancia entrada→salida) y blanqueo: las laderas más iluminadas se aclaran hacia `brillo` (arcilla: cumbres rosadas casi blancas, sombras saturadas).
 PALETAS_RENDER = {
     "hipso":   dict(rampa=RAMPA_B, fondo=FONDO_B, mundo=[0.86, 0.91, 1.0], k_sombra=[0.62, 0.52, 0.34], rugosidad=0.95, especular=0.05, blanqueo=0.0, curva=None, cima=None),
+    # estética limpia: suelo gris muy claro y sombra larga gris neutra y suave (referencia: mapa de Armenia)
+    "limpia":  dict(rampa=RAMPA_C, fondo=(234, 234, 232), mundo=[0.96, 0.96, 0.98], k_sombra=[0.34, 0.34, 0.35], rugosidad=0.95, especular=0.05, blanqueo=0.0, curva=None, cima=None),
     # textura de arcilla granate: un solo color mate, suelo gris neutro y sombra gris, luces que se aclaran a rosa pálido
     "arcilla": dict(rampa=None, color=(108, 52, 52), fondo=(206, 206, 206), mundo=[1.0, 1.0, 1.0], k_sombra=[0.55, 0.55, 0.57], rugosidad=0.80, especular=0.25,
                     blanqueo=0.65, brillo=(240, 226, 225),

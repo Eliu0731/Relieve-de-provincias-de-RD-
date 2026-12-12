@@ -31,7 +31,7 @@ def instalar_blender(destino="blender_portable"):
 
 def _comando_blender(params, blender, script="render_bl.py"):
     script = os.path.join(AQUI, script)
-    blender = blender or os.environ.get("BLENDER") or shutil.which("blender")
+    blender = None if blender == "bpy" else (blender or os.environ.get("BLENDER") or shutil.which("blender"))      # "bpy": usar el módulo bpy instalado con pip
     if blender:
         return [blender, "-b", "--python", script, "--", params]
     try:
